@@ -3,7 +3,7 @@
     include_once("sistema/motor/globales.php");
     conectarSistema();
     //DATOS DE FACTURACION
-    liberar_bd();
+    /*liberar_bd();
     $selectDatosFacturacion = 'CALL sp_sistema_select_datos_empresa_config();';
     $datosFacturacion = consulta($selectDatosFacturacion);
     $datFact = siguiente_registro($datosFacturacion);
@@ -15,7 +15,7 @@
     $rfcCsd = $datFact["rfc"];
     $base64cer = $datFact["base64cerForm"];
     $base64key = $datFact["base64keyForm"];
-    $passSellos = $datFact["passSellos"];
+    $passSellos = $datFact["passSellos"];*/
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,7 +42,7 @@
     </head>
     <body>
         <div class="container">
-            <input type="hidden" id="cpFact" name="cpFact" value="<?=$cpFact?>">
+            <!--<input type="hidden" id="cpFact" name="cpFact" value="<?=$cpFact?>">
             <input type="hidden" id="logo" name="logo" value="https://portal.caveshop.com.mx/sistema/imagenes/empresa/<?=$logo?>">
             <input type="hidden" id="razonFact" name="razonFact" value="<?=$razonFact?>">
             <input type="hidden" id="idRegFact" name="idRegFact" value="<?=$idRegFact?>">
@@ -50,15 +50,15 @@
             <input type="hidden" id="rfcCsd" name="rfcCsd" value="<?=$rfcCsd?>">
             <textarea hidden id="base64cer" name="base64cer"><?=$base64cer?></textarea>
             <textarea hidden id="base64key" name="base64key"><?=$base64key?></textarea>
-            <input type="hidden" id="passSellos" name="passSellos" value="<?=$passSellos?>">
+            <input type="hidden" id="passSellos" name="passSellos" value="<?=$passSellos?>">-->
             <div class="row divFormCatalogo" id="divFormCatalogo"></div>
         </div>
         <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
         <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.9.2/umd/popper.min.js"></script>
         <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.min.js"></script>
         <script type="text/javascript" src="sistema/script/sistema/jquery.numeric.js"></script>
-        <script type="text/javascript" src="recursos/js/lib/facturama.api.multiemisor.js?v=<?= uniqid(); ?>"></script>
-        <script type="text/javascript" src="recursos/js/lib/certificates.js?v=<?= uniqid(); ?>"></script>
+        <!--<script type="text/javascript" src="recursos/js/lib/facturama.api.multiemisor.js?v=<?= uniqid(); ?>"></script>
+        <script type="text/javascript" src="recursos/js/lib/certificates.js?v=<?= uniqid(); ?>"></script>-->
         <script type="text/javascript" src="sistema/js/vendor/select2.full.js"></script>
         <!--<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>-->
         <script type="text/javascript" src="sistema/script/sistema/globales.js?v=<?= uniqid(); ?>"></script>

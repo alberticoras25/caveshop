@@ -51,9 +51,9 @@
 											max( CASE WHEN pm.meta_key = '_billing_first_name' and p.ID = pm.post_id THEN pm.meta_value END ) as nombre,
 											max( CASE WHEN pm.meta_key = '_billing_last_name' and p.ID = pm.post_id THEN pm.meta_value END ) as apellido,
 											max( CASE WHEN pm.meta_key = '_order_total' and p.ID = pm.post_id THEN pm.meta_value END ) as total
-										from MMa9o4IX_posts AS p
-										inner join MMa9o4IX_postmeta AS pm on p.ID = pm.post_id
-										inner join MMa9o4IX_woocommerce_order_items AS oi on p.ID = oi.order_id
+										from wpll_posts AS p
+										inner join wpll_postmeta AS pm on p.ID = pm.post_id
+										inner join wpll_woocommerce_order_items AS oi on p.ID = oi.order_id
 										where post_type = 'shop_order'
 										and p.ID = ".$idPedido."
 										group by p.ID;";
@@ -76,11 +76,24 @@
 							$insertFact = consulta($insertFactura);
 							$inFact = siguiente_registro($insertFact);
 							$idFactura = $idFact = $inFact["idFact"];
+                            
+                            //DATOS DE LA FACTURA
+                            liberar_bd();
+                            $selectFacturaNew = 'CALL sp_sistema_select_datos_factura('.$idFactura.');';
+                            $facturaNew = consulta($selectFacturaNew);
+                            $factNew = siguiente_registro($facturaNew);
 
 							$i = 1;
 							$txtReturn.= '  <table id="tablePedido" class="table table-striped table-hover table-wrapper">
   												<thead>
-													<tr><th colspan="3">Detalles de Pedido #'.$idPedido.'</th></tr>
+													<tr>
+                                                        <th colspan="3">
+                                                            Detalles de Pedido #'.$idPedido.'
+                                                            <input type="hidden" id="nombreCliente" name="nombreCliente" value="'.$cliente.'"/>
+                                                            <input type="hidden" id="idCliWC" name="idCliWC" value="'.$idCliente.'"/>
+                                                            <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.normalize_date_filtro($fechaPedido).'"/>
+                                                        </th>
+                                                    </tr>
 													<tr>
 														<th>#</th><th>Cantidad</th><th>Producto</th>
 													</tr>
@@ -98,7 +111,7 @@
 																		max( CASE WHEN pm.meta_key = '_line_tax' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as impuestos,
 																		max( CASE WHEN pm.meta_key = '_tax_class' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as claseImpuestos,
 																		max( CASE WHEN pm.meta_key = '_line_total' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as total
-																		from MMa9o4IX_woocommerce_order_items as p, MMa9o4IX_woocommerce_order_itemmeta as pm
+																		from wpll_woocommerce_order_items as p, wpll_woocommerce_order_itemmeta as pm
 																		where order_item_type = 'line_item'
 																		and p.order_id = ".$idPedido."
 																		and p.order_item_id = pm.order_item_id
@@ -107,6 +120,8 @@
 													$details = consulta_wp($selectDetails);
 													while($det = siguiente_registro_array_wp($details))
 													{
+                                                        $idProdWC = 'PROD'.$det["idProductoWC"];
+                                                        
 														$valSubDet = false;
 														$cantidad = $subtotal = $subTotalImpuestos = $impuestos = $total = 0;
 
@@ -146,7 +161,7 @@
 														$tasaCero = $det["tasaCero"];
 														$subProd = $det["subProd"];
 
-														if($subProd == 1)
+														/*if($subProd == 1)
 														{
 															$valSubDet = true;
 															$pp = $det["precio"];
@@ -171,7 +186,6 @@
 															$claveTC = $detProd["claveProdServTCero"];
 															$unidadTC = $detProd["claveUnidTCero"];
 															$txtUnidadTCero = $detProd["txtUnidadTCero"];
-
 
 															if($totalDet < $totalCalc)
 															{
@@ -207,7 +221,7 @@
 															$impuestoTC = 0;
 														}
 														else
-														{
+														{*/
 															$clave = $det["claveProdServ"];
 															$unidad = $det["claveUnid"];
 															$txtUnid = $det["txtUnid"];
@@ -227,9 +241,9 @@
 																$impuesto = $total - $subtotal;
 															}
 															$suma = $total;
-														}
+														/*}*/
 
-														if($valSubDet)
+														/*if($valSubDet)
 														{
 															$txtReturn.= '	<tr>
 																				<td>'.$i.'</td>
@@ -238,7 +252,7 @@
 																			</tr>
 																			<tr class="trDetalle" data-iddet="'.$idDet.'_1">
 																				<td>
-																					<input type="hidden" id="tipoDet'.$idDet.'_1" name="tipoDet'.$idDet.'_1" value="1">
+																					<!--<input type="hidden" id="tipoDet'.$idDet.'_1" name="tipoDet'.$idDet.'_1" value="1">
 																					<input type="hidden" id="codeInt'.$idDet.'_1" name="codeInt'.$idDet.'_1" value="'.$codigoInt.'">
 																					<input type="hidden" id="cantidad'.$idDet.'_1" name="cantidad'.$idDet.'_1" value="'.$cantidad.'">
 																					<input type="hidden" id="precio'.$idDet.'_1" name="precio'.$idDet.'_1" value="'.$newPriceImp.'">
@@ -248,14 +262,14 @@
 																					<input type="hidden" id="clave'.$idDet.'_1" name="clave'.$idDet.'_1" value="'.$claveImp.'">
 																					<input type="hidden" id="unidad'.$idDet.'_1" name="unidad'.$idDet.'_1" value="'.$unidadImp.'">
 																					<input type="hidden" id="txtunidad'.$idDet.'_1" name="txtunidad'.$idDet.'_1" value="'.$txtUnidadImp.'">
-																					<input type="hidden" id="txtDesc'.$idDet.'_1" name="txtDesc'.$idDet.'_1" value="'.html_entity_decode($txtImp).'">
+																					<input type="hidden" id="txtDesc'.$idDet.'_1" name="txtDesc'.$idDet.'_1" value="'.html_entity_decode($txtImp).'">-->
 																					'.$i.'.1</td>
 																				<td>'.$cantidad.'</td>
 																				<td>'.$txtImp.'</td>
 																			</tr>
 																			<tr class="trDetalle" data-iddet="'.$idDet.'_2">
 																				<td>
-																					<input type="hidden" id="tipoDet'.$idDet.'_2" name="tipoDet'.$idDet.'_2" value="0">
+																					<!--<input type="hidden" id="tipoDet'.$idDet.'_2" name="tipoDet'.$idDet.'_2" value="0">
 																					<input type="hidden" id="codeInt'.$idDet.'_2" name="codeInt'.$idDet.'_2" value="'.$codigoInt.'">
 																					<input type="hidden" id="cantidad'.$idDet.'_2" name="cantidad'.$idDet.'_2" value="'.$cantidad.'">
 																					<input type="hidden" id="precio'.$idDet.'_2" name="precio'.$idDet.'_2" value="'.$newPriceTC.'">
@@ -265,7 +279,7 @@
 																					<input type="hidden" id="clave'.$idDet.'_2" name="clave'.$idDet.'_2" value="'.$claveTC.'">
 																					<input type="hidden" id="unidad'.$idDet.'_2" name="unidad'.$idDet.'_2" value="'.$unidadTC.'">
 																					<input type="hidden" id="txtunidad'.$idDet.'_2" name="txtunidad'.$idDet.'_2" value="'.$txtUnidadTCero.'">
-																					<input type="hidden" id="txtDesc'.$idDet.'_2" name="txtDesc'.$idDet.'_2" value="'.html_entity_decode($txtTCero).'">
+																					<input type="hidden" id="txtDesc'.$idDet.'_2" name="txtDesc'.$idDet.'_2" value="'.html_entity_decode($txtTCero).'">-->
 																					'.$i.'.2
 																				</td>
 																				<td>'.$cantidad.'</td>
@@ -278,10 +292,10 @@
 															$inpTotal = $inpTotal + $sumaImp + $sumaTC;
 														}
 														else
-														{
+														{*/
 															$txtReturn.= '	<tr class="trDetalle" data-iddet="'.$idDet.'">
 																				<td>
-																					<input type="hidden" id="tipoDet'.$idDet.'" name="tipoDet'.$idDet.'" value="1">
+                                                                                    <!--<input type="hidden" id="tipoDet'.$idDet.'" name="tipoDet'.$idDet.'" value="1">
 																					<input type="hidden" id="codeInt'.$idDet.'" name="codeInt'.$idDet.'" value="'.$codigoInt.'">
 																					<input type="hidden" id="cantidad'.$idDet.'" name="cantidad'.$idDet.'" value="'.$cantidad.'">
 																					<input type="hidden" id="precio'.$idDet.'" name="precio'.$idDet.'" value="'.$newPrice.'">
@@ -291,8 +305,14 @@
 																					<input type="hidden" id="clave'.$idDet.'" name="clave'.$idDet.'" value="'.$clave.'">
 																					<input type="hidden" id="unidad'.$idDet.'" name="unidad'.$idDet.'" value="'.$unidad.'">
 																					<input type="hidden" id="txtunidad'.$idDet.'" name="txtunidad'.$idDet.'" value="'.$txtUnid.'">
-																					<input type="hidden" id="txtDesc'.$idDet.'" name="txtDesc'.$idDet.'" value="'.html_entity_decode($det["nombre"]).'">
-																					'.$i.'
+																					<input type="hidden" id="txtDesc'.$idDet.'" name="txtDesc'.$idDet.'" value="'.html_entity_decode($det["nombre"]).'">-->
+                                                                                        
+																					<input type="hidden" id="idProdWC'.$idDet.'" name="idProdWC'.$idDet.'" value="'.$idProdWC.'">
+                                                                                    <input type="hidden" id="cantidad'.$idDet.'" name="cantidad'.$idDet.'" value="'.$cantidad.'">
+                                                                                    <input type="hidden" id="precio'.$idDet.'" name="precio'.$idDet.'" value="'.$newPrice.'">
+                                                                                    <input type="hidden" id="total'.$idDet.'" name="total'.$idDet.'" value="'.$suma.'">
+                                                                                    <input type="hidden" id="almacen'.$idDet.'" name="almacen'.$idDet.'" value="1">
+                                                                                    '.$i.'
 																				</td>
 																				<td>'.$cantidad.'</td>
 																				<td>'.$det["nombre"].'</td>
@@ -302,7 +322,7 @@
 															$inpDescuento = $inpDescuento + 0;
 															$inpImpuestos = $inpImpuestos + $impuesto;
 															$inpTotal = $inpTotal + $total;
-														}
+														/*}*/
 
 														$i++;
 													}
@@ -321,6 +341,9 @@
 					{
 						$factura = siguiente_registro($datosFactura);
 						$idFactura = $factura["id"];
+                        $cliente = $factura["nombreCliente"];
+                        $fechaPedido = $factura["fechaWC"];
+                        $idCliWC = 'CLI'.formatNumberZero($factura["idCliente"], 5);
 						switch($factura["estatus"])
 						{
 							case 1:
@@ -332,7 +355,14 @@
 								$i = 1;
 								$txtReturn.= '  <table id="tablePedido" class="table table-striped table-hover table-wrapper">
   													<thead>
-														<tr><th colspan="3">Detalles de Pedido #'.$idPedido.'</th></tr>
+														<tr>
+                                                            <th colspan="3">
+                                                                Detalles de Pedido #'.$idPedido.'
+                                                                <input type="hidden" id="nombreCliente" name="nombreCliente" value="'.$cliente.'"/>
+                                                                <input type="hidden" id="idCliWC" name="idCliWC" value="'.$idCliWC.'"/>
+                                                                <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.normalize_date_filtro($fechaPedido).'"/>
+                                                            </th>
+                                                        </tr>
 														<tr>
 															<th>#</th><th>Cantidad</th><th>Producto</th>
 														</tr>
@@ -344,6 +374,8 @@
 														$detallesFactura = consulta($selectDetallesFactura);
 														while($det = siguiente_registro($detallesFactura))
 														{
+                                                            $idProdWC = 'PROD'.$det["idProdWC"];
+                                                            
 															$valSubDet = false;
 															$idDet = $det["idDet"];
 															$idProd = $det["idProd"];
@@ -352,7 +384,7 @@
 															$tasaCero = $det["tasaCero"];
 															$subProd = $det["subProd"];
 
-															if($subProd == 1)
+															/*if($subProd == 1)
 															{
 																$valSubDet = true;
 																$pp = $det["precio"];
@@ -412,7 +444,7 @@
 																$impuestoTC = 0;
 															}
 															else
-															{
+															{*/
 																$clave = $det["claveProdServ"];
 																$unidad = $det["claveUnid"];
 																$txtUnid = $det["txtUnid"];
@@ -432,9 +464,9 @@
 																	$impuesto = $total - $subtotal;
 																}
 																$suma = $total;
-															}
+															/*}*/
 
-															if($valSubDet)
+															/*if($valSubDet)
 															{
 																$txtReturn.= '	<tr>
 																					<td>'.$i.'</td>
@@ -483,10 +515,10 @@
 																$inpTotal = $inpTotal + $sumaImp + $sumaTC;
 															}
 															else
-															{
+															{*/
 																$txtReturn.= '	<tr class="trDetalle" data-iddet="'.$idDet.'">
 																					<td>
-																						<input type="hidden" id="tipoDet'.$idDet.'" name="tipoDet'.$idDet.'" value="1">
+																						<!--<input type="hidden" id="tipoDet'.$idDet.'" name="tipoDet'.$idDet.'" value="1">
 																						<input type="hidden" id="codeInt'.$idDet.'" name="codeInt'.$idDet.'" value="'.$codigoInt.'">
 																						<input type="hidden" id="cantidad'.$idDet.'" name="cantidad'.$idDet.'" value="'.$cantidad.'">
 																						<input type="hidden" id="precio'.$idDet.'" name="precio'.$idDet.'" value="'.$newPrice.'">
@@ -496,7 +528,13 @@
 																						<input type="hidden" id="clave'.$idDet.'" name="clave'.$idDet.'" value="'.$clave.'">
 																						<input type="hidden" id="unidad'.$idDet.'" name="unidad'.$idDet.'" value="'.$unidad.'">
 																						<input type="hidden" id="txtunidad'.$idDet.'" name="txtunidad'.$idDet.'" value="'.$txtUnid.'">
-																						<input type="hidden" id="txtDesc'.$idDet.'" name="txtDesc'.$idDet.'" value="'.html_entity_decode($det["nombre"]).'">
+																						<input type="hidden" id="txtDesc'.$idDet.'" name="txtDesc'.$idDet.'" value="'.html_entity_decode($det["nombre"]).'">-->
+                                                                                            
+                                                                                        <input type="hidden" id="idProdWC'.$idDet.'" name="idProdWC'.$idDet.'" value="'.$idProdWC.'">
+                                                                                        <input type="hidden" id="cantidad'.$idDet.'" name="cantidad'.$idDet.'" value="'.$cantidad.'">
+                                                                                        <input type="hidden" id="precio'.$idDet.'" name="precio'.$idDet.'" value="'.$newPrice.'">
+                                                                                        <input type="hidden" id="total'.$idDet.'" name="total'.$idDet.'" value="'.$suma.'">
+                                                                                        <input type="hidden" id="almacen'.$idDet.'" name="almacen'.$idDet.'" value="1">
 																						'.$i.'
 																					</td>
 																					<td>'.$cantidad.'</td>
@@ -507,7 +545,7 @@
 																$inpDescuento = $inpDescuento + 0;
 																$inpImpuestos = $inpImpuestos + $impuesto;
 																$inpTotal = $inpTotal + $total;
-															}
+															/*}*/
 
 															$i++;
 														}
@@ -570,6 +608,59 @@
 
 					//$txtReturn = $folio.'_'.$serie.'_'.$talon;
 				break;
+                case 'generate':
+                    $curl = curl_init();
+
+                    // Check if initialization had gone wrong*    
+                    if ($curl === false) 
+                    {
+                        $alert = 'Failed to initialize';
+                        $valAction = "false";
+                    }
+                    else
+                    {
+                        curl_setopt_array($curl, array( CURLOPT_URL => 'https://www.crm.seconad.com:6000/webhook/',
+                                                    CURLOPT_RETURNTRANSFER => true,
+                                                    CURLOPT_ENCODING => '',
+                                                    CURLOPT_MAXREDIRS => 10,
+                                                    CURLOPT_TIMEOUT => 0,
+                                                    CURLOPT_FOLLOWLOCATION => true,
+                                                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                                                    CURLOPT_CUSTOMREQUEST => 'POST',
+                                                    CURLOPT_POSTFIELDS => $_POST["dataString"],
+                                                  CURLOPT_HTTPHEADER => array(
+                                                    'token: GPq8zquD&&q77V%nKtJ%4#8qsPywLD%k&',
+                                                    'Content-Type: application/json'
+                                                  ),
+                                                ));
+
+                        $response = curl_exec($curl);
+
+                        // Check the return value of curl_exec(), too
+                        if ($response === false) 
+                        {
+                            $alert = curl_error($curl);
+                            $valAction = "false";
+                        }
+                        else
+                        {
+                            //ACTUALIZAMOS FACTURA
+                            $updateFactura = 'CALL sp_sistema_update_sts_factura('.$idCatAdmon.', 1);';
+                            $sqlAction = consulta($updateFactura);
+                            if($sqlAction)
+                            {
+                                $alert = 'Datos enviados exitosamente, pronto recibirá un correo';
+                            }
+                            else
+                            {
+                                $valAction = "false";
+                                $alert = 'Error al enviar los datos para su factura';
+                            }
+                        }
+                    }
+
+                    curl_close($curl);
+                break;
 				case 'updateFactura':
 					$server = $_SERVER['SERVER_NAME'];
 					if($server == "localhost")

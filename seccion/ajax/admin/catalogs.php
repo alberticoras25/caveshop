@@ -164,11 +164,11 @@
                                             B.meta_value AS nombre,
                                             C.meta_value AS apellido,
                                             K.user_email AS correo
-                                        FROM MMa9o4IX_posts AS A
-                                        LEFT JOIN MMa9o4IX_postmeta B ON A.id = B.post_id  AND B.meta_key = "_billing_first_name"
-                                        LEFT JOIN MMa9o4IX_postmeta C ON A.id = C.post_id  AND C.meta_key = "_billing_last_name"
-                                        LEFT JOIN MMa9o4IX_postmeta J ON A.id = J.post_id  AND J.meta_key = "_customer_user"
-                                        LEFT JOIN MMa9o4IX_users K ON J.meta_value = K.ID
+                                        FROM wpll_posts AS A
+                                        LEFT JOIN wpll_postmeta B ON A.id = B.post_id  AND B.meta_key = "_billing_first_name"
+                                        LEFT JOIN wpll_postmeta C ON A.id = C.post_id  AND C.meta_key = "_billing_last_name"
+                                        LEFT JOIN wpll_postmeta J ON A.id = J.post_id  AND J.meta_key = "_customer_user"
+                                        LEFT JOIN wpll_users K ON J.meta_value = K.ID
                                         WHERE A.post_type = "shop_order"
                                         GROUP BY idCli;';
 
@@ -241,14 +241,14 @@
                                             b.meta_value AS precioRegular,
                                             c.meta_value AS precioVenta,
                                             GROUP_CONCAT( f.NAME ORDER BY f.NAME SEPARATOR ", ") AS categorias
-                                        FROM MMa9o4IX_posts as z
-                                        LEFT JOIN MMa9o4IX_postmeta x ON x.post_id = z.ID AND x.meta_key = "_price"
-                                        LEFT JOIN MMa9o4IX_postmeta a ON a.post_id = z.ID AND a.meta_key = "_sku"
-                                        LEFT JOIN MMa9o4IX_postmeta b ON b.post_id = z.ID AND b.meta_key = "_regular_price"
-                                        LEFT JOIN MMa9o4IX_postmeta c ON c.post_id = z.ID AND c.meta_key = "_sale_price"
-                                        LEFT JOIN MMa9o4IX_term_relationships d ON d.object_id = z.ID
-                                        LEFT JOIN MMa9o4IX_term_taxonomy e ON d.term_taxonomy_id = e.term_taxonomy_id AND e.taxonomy = "product_cat"
-                                        LEFT JOIN MMa9o4IX_terms f ON e.term_id = f.term_id
+                                        FROM wpll_posts as z
+                                        LEFT JOIN wpll_postmeta x ON x.post_id = z.ID AND x.meta_key = "_price"
+                                        LEFT JOIN wpll_postmeta a ON a.post_id = z.ID AND a.meta_key = "_sku"
+                                        LEFT JOIN wpll_postmeta b ON b.post_id = z.ID AND b.meta_key = "_regular_price"
+                                        LEFT JOIN wpll_postmeta c ON c.post_id = z.ID AND c.meta_key = "_sale_price"
+                                        LEFT JOIN wpll_term_relationships d ON d.object_id = z.ID
+                                        LEFT JOIN wpll_term_taxonomy e ON d.term_taxonomy_id = e.term_taxonomy_id AND e.taxonomy = "product_cat"
+                                        LEFT JOIN wpll_terms f ON e.term_id = f.term_id
                                         WHERE z.post_type = "product"
                                         AND z.post_status = "publish"
                                         GROUP BY z.ID
@@ -398,9 +398,9 @@
                                         max( CASE WHEN pm.meta_key = '_billing_first_name' and p.ID = pm.post_id THEN pm.meta_value END ) as nombre,
                                         max( CASE WHEN pm.meta_key = '_billing_last_name' and p.ID = pm.post_id THEN pm.meta_value END ) as apellido,
                                         max( CASE WHEN pm.meta_key = '_order_total' and p.ID = pm.post_id THEN pm.meta_value END ) as total
-                                    from MMa9o4IX_posts AS p
-                                    inner join MMa9o4IX_postmeta AS pm on p.ID = pm.post_id
-                                    inner join MMa9o4IX_woocommerce_order_items AS oi on p.ID = oi.order_id
+                                    from wpll_posts AS p
+                                    inner join wpll_postmeta AS pm on p.ID = pm.post_id
+                                    inner join wpll_woocommerce_order_items AS oi on p.ID = oi.order_id
                                     where post_type = 'shop_order'
                                     group by p.ID;";
 
@@ -436,7 +436,7 @@
                                                 max( CASE WHEN pm.meta_key = '_line_tax' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as impuestos,
                                                 max( CASE WHEN pm.meta_key = '_tax_class' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as claseImpuestos,
                                                 max( CASE WHEN pm.meta_key = '_line_total' and p.order_item_id = pm.order_item_id THEN pm.meta_value END ) as total
-                                                from MMa9o4IX_woocommerce_order_items as p, MMa9o4IX_woocommerce_order_itemmeta as pm
+                                                from wpll_woocommerce_order_items as p, wpll_woocommerce_order_itemmeta as pm
                                                 where order_item_type = 'line_item'
                                                 and p.order_id = ".$idPedido."
                                                 and p.order_item_id = pm.order_item_id

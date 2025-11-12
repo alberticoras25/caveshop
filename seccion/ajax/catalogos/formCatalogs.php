@@ -99,13 +99,17 @@
                                             <input id="txtRFC" type="text" name="txtRFC" class="form-control inpAC">
                                         </div>
                                         <div class="col-lg-4 p-3">
-                                            <label for="txtRS">Razón Social:</label>
-                                            <input id="txtRS" type="text" name="txtRS" class="form-control inpAC">
-                                        </div>
-                                        <div class="col-lg-4 p-3">
                                             <label for="regimen">Régimen fiscal:</label>
                                             <select id="regimen" name="regimen" class="form-control selectForm">
                                                 '.$optRegimenes.'
+                                            </select>
+                                        </div>
+                                        <div class="col-lg-4 p-3">
+                                            <label for="idUso">Uso CFDI:</label>
+                                            <select name="idUso" id="idUso" class="form-control selectForm">
+                                                <option value="0">Seleccione el uso del CFDI </option>
+                                                <option data-sat="S01" value="23">[S01] Sin efectos fiscales.</option>
+                                                <option data-sat="G03" value="4">[G03] Gastos en general</option>
                                             </select>
                                         </div>
                                     </div>
@@ -119,7 +123,11 @@
                                             <input id="correo" type="text" name="correo" class="form-control inpAC">
                                         </div>
                                     </div>
-                                    <div class="form-group row">
+                                    <!--<div class="form-group row">
+                                        <div class="col-lg-4 p-3">
+                                            <label for="txtRS">Razón Social:</label>
+                                            <input id="txtRS" type="text" name="txtRS" class="form-control inpAC">
+                                        </div>
                                         <div class="col-lg-4 p-3">
                                             <label for="idForma">Forma de pago:</label>
                                             <select name="idForma" id="idForma" class="form-control selectForm">
@@ -130,19 +138,11 @@
                                             <label>Método de pago:</label>
                                             <label><strong>[PUE] Pago en una sola exhibición</strong></label>
                                         </div>
-                                        <div class="col-lg-4 p-3">
-                                            <label for="idUso">Uso CFDI:</label>
-                                            <select name="idUso" id="idUso" class="form-control selectForm">
-                                                <option value="0">Seleccione el uso del CFDI </option>
-                                                <option data-sat="S01" value="23">[S01] Sin efectos fiscales.</option>
-                                                <option data-sat="G03" value="4">[G03] Gastos en general</option>
-                                            </select>
-                                        </div>
-                                        <!--<div class="col-lg-3 p-3">
+                                        <div class="col-lg-3 p-3">
                                             <label>Comentarios PDF</label>
                                             <textarea rows="4" cols="50" id="comentarios" class="form-control" name="comentarios"></textarea>
-                                        </div>-->
-                                    </div>
+                                        </div>
+                                    </div>-->
                                     <div class="col-12">
                                         <button onclick="actionIntoPage(\'\', \''.$_POST["catTipo"].'\', \'getNextFolio\', 0)" id="btnSubmit" type="button" class="btn btn-primary">Facturar</button>
                                     </div>
