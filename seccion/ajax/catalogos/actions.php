@@ -82,6 +82,8 @@
                             $selectFacturaNew = 'CALL sp_sistema_select_datos_factura('.$idFactura.');';
                             $facturaNew = consulta($selectFacturaNew);
                             $factNew = siguiente_registro($facturaNew);
+                            
+                            $fechaPedido = date("m/d/Y", strtotime($fechaPedido));
 
 							$i = 1;
 							$txtReturn.= '  <table id="tablePedido" class="table table-striped table-hover table-wrapper">
@@ -91,7 +93,7 @@
                                                             Detalles de Pedido #'.$idPedido.'
                                                             <input type="hidden" id="nombreCliente" name="nombreCliente" value="'.$cliente.'"/>
                                                             <input type="hidden" id="idCliWC" name="idCliWC" value="'.$idCliente.'"/>
-                                                            <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.normalize_date_filtro($fechaPedido).'"/>
+                                                            <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.$fechaPedido.'"/>
                                                         </th>
                                                     </tr>
 													<tr>
@@ -351,6 +353,8 @@
 								$alert = 'Este folio del pedido ya fue facturado';
 							break;
 							case 2:
+                                $fechaPedido = date("m/d/Y", strtotime($fechaPedido));
+                                
 								$valFactura = true;
 								$i = 1;
 								$txtReturn.= '  <table id="tablePedido" class="table table-striped table-hover table-wrapper">
@@ -360,7 +364,7 @@
                                                                 Detalles de Pedido #'.$idPedido.'
                                                                 <input type="hidden" id="nombreCliente" name="nombreCliente" value="'.$cliente.'"/>
                                                                 <input type="hidden" id="idCliWC" name="idCliWC" value="'.$idCliWC.'"/>
-                                                                <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.normalize_date_filtro($fechaPedido).'"/>
+                                                                <input type="hidden" id="fechaPedido" name="fechaPedido" value="'.$fechaPedido.'"/>
                                                             </th>
                                                         </tr>
 														<tr>
@@ -619,20 +623,73 @@
                     }
                     else
                     {
+                        curl_setopt_array($curl, array( CURLOPT_PORT => "6000",
+                                                        CURLOPT_URL => "https://crm.seconad.com:6000/webhook/",
+                                                        CURLOPT_RETURNTRANSFER => true,
+                                                        CURLOPT_ENCODING => "",
+                                                        CURLOPT_MAXREDIRS => 10,
+                                                        CURLOPT_TIMEOUT => 30,
+                                                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                                                        CURLOPT_CUSTOMREQUEST => "POST",
+                                                        CURLOPT_POSTFIELDS => $_POST["dataString"],
+                                                        CURLOPT_HTTPHEADER => [
+                                                            "Content-Type: application/json",
+                                                            "token: GPq8zquD&&q77V%nKtJ%4#8qsPywLD%k&"
+                                                          ],
+                                                    ));
+
+                        $response = curl_exec($curl);
+
+                        // Check the return value of curl_exec(), too
+                        if ($response === false) 
+                        {
+                            $alert = curl_error($curl);
+                            $valAction = "false";
+                        }
+                        else
+                        {
+                            //ACTUALIZAMOS FACTURA
+                            $updateFactura = 'CALL sp_sistema_update_sts_factura('.$idCatAdmon.', 1);';
+                            $sqlAction = consulta($updateFactura);
+                            if($sqlAction)
+                            {
+                                $alert = 'Datos enviados exitosamente, pronto recibirá un correo';
+                            }
+                            else
+                            {
+                                $valAction = "false";
+                                $alert = 'Error al enviar los datos para su factura';
+                            }
+                        }
+                    }
+
+                    curl_close($curl);
+                break;
+                case 'generateOld':
+                    $curl = curl_init();
+
+                    // Check if initialization had gone wrong*    
+                    if ($curl === false) 
+                    {
+                        $alert = 'Failed to initialize';
+                        $valAction = "false";
+                    }
+                    else
+                    {
                         curl_setopt_array($curl, array( CURLOPT_URL => 'https://www.crm.seconad.com:6000/webhook/',
-                                                    CURLOPT_RETURNTRANSFER => true,
-                                                    CURLOPT_ENCODING => '',
-                                                    CURLOPT_MAXREDIRS => 10,
-                                                    CURLOPT_TIMEOUT => 0,
-                                                    CURLOPT_FOLLOWLOCATION => true,
-                                                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                                                    CURLOPT_CUSTOMREQUEST => 'POST',
-                                                    CURLOPT_POSTFIELDS => $_POST["dataString"],
-                                                  CURLOPT_HTTPHEADER => array(
-                                                    'token: GPq8zquD&&q77V%nKtJ%4#8qsPywLD%k&',
-                                                    'Content-Type: application/json'
-                                                  ),
-                                                ));
+                                                        CURLOPT_RETURNTRANSFER => true,
+                                                        CURLOPT_ENCODING => '',
+                                                        CURLOPT_MAXREDIRS => 10,
+                                                        CURLOPT_TIMEOUT => 0,
+                                                        CURLOPT_FOLLOWLOCATION => true,
+                                                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                                                        CURLOPT_CUSTOMREQUEST => 'POST',
+                                                        CURLOPT_POSTFIELDS => $_POST["dataString"],
+                                                        CURLOPT_HTTPHEADER => array(
+                                                              "Content-Type: application/json",
+                                                              "Authorization: Bearer GPq8zquD&&q77V%nKtJ%4#8qsPywLD%k&",
+                                                        ),
+                                                    ));
 
                         $response = curl_exec($curl);
 

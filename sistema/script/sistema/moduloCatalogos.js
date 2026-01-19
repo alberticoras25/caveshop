@@ -334,7 +334,7 @@ function actionCatalogo(divCarga, catTipo, action, idElem)
                         return false;
                     }
 
-                    regimen = parseInt($("#regimen").val());
+                    regimen = $("#regimen").val();
                     if (regimen == 0)
                     {
                         showAlert(2, "Seleccione su régimen fiscal", "folio", "#");
@@ -342,6 +342,8 @@ function actionCatalogo(divCarga, catTipo, action, idElem)
                     }
                     else
                         regimen = $("#regimen").find(":selected").data("sat");
+                    
+                    regimen = regimen.toString();
                     
                     idUso = $("#idUso").val();
                     if (idUso == 0)
